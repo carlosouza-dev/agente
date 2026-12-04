@@ -172,5 +172,5 @@ const rescheduleEvent = {
     }
 };
 
-const allFunctions = [getTodayDate, getEvents, scheduleEvent, rescheduleEvent];
-export { allFunctions };
+const allDefinitions = [getTodayDate, getEvents, scheduleEvent, rescheduleEvent];
+export { allDefinitions };
