@@ -60,36 +60,43 @@ while (true) {
     });
 
     while (Array.isArray(response.functionCalls) && response.functionCalls.length > 0) {
+      // 1. Registra o turno do modelo (que contém uma ou várias chamadas de função)
       const modelContent = response.candidates?.[0]?.content;
       if (modelContent) {
         contents.push(modelContent);
       }
 
-      const functionCall = response.functionCalls[0];
-      const functionName = functionCall.name;
-      const functionArgs = functionCall.args ?? {};
+      // 2. Executa TODAS as chamadas solicitadas neste turno
+      const responseParts = [];
 
-      console.log(`[Executando ferramenta: ${functionName}]`);
+      for (const functionCall of response.functionCalls) {
+        const functionName = functionCall.name;
+        const functionArgs = functionCall.args ?? {};
 
-      const fn = allFunctions[functionName];
-      if (!fn) {
-        throw new Error(`Função não encontrada: ${functionName}`);
+        console.log(`[Executando ferramenta: ${functionName}]`, functionArgs);
+
+        const fn = allFunctions[functionName];
+        if (!fn) {
+          throw new Error(`Função não encontrada: ${functionName}`);
+        }
+
+        const result = await fn(functionArgs);
+
+        responseParts.push({
+          functionResponse: {
+            name: functionName,
+            response: { result },
+          },
+        });
       }
 
-      const result = await fn(functionArgs);
-
+      // 3. Devolve todas as respostas de função de uma vez no turno do "user"
       contents.push({
         role: "user",
-        parts: [
-          {
-            functionResponse: {
-              name: functionName,
-              response: { result },
-            },
-          },
-        ],
+        parts: responseParts,
       });
 
+      // 4. Chama o modelo novamente para continuar o raciocínio ou responder
       response = await ai.models.generateContent({
         model: GEMINI_MODEL,
         contents,
