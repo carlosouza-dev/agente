@@ -1,6 +1,29 @@
+const inbox = [
+    {
+        sender: "joao.silva@email.com",
+        message: "Oi, tudo bem? Vamos marcar a reunião para amanhã?"
+    },
+    {
+        sender: "maria.santos@email.com",
+        message: "Segue o relatório mensal que te enviei."
+    },
+    {
+        sender: "tiago.cost@email.com",
+        message: "O sistema estará em manutenção na próxima semana. Ficarei fora por alguns dias."
+    },
+    {
+        sender: "carol.lima@email.com",
+        message: "Consegui aprovar o orçamento do projeto. Vamos começar na segunda?"
+    },
+    {
+        sender: "suporte@empresa.com",
+        message: "Seu ticket #1234 foi resolvido. Qualquer dúvida, estamos à disposição."
+    }
+];
+
 const getEmail = {
     function: () => {
-
+        return inbox;
     },
     declaration: {
         name: "getEmail",
@@ -9,8 +32,9 @@ const getEmail = {
 }
 
 const sendEmail = {
-    function: () => {
-
+    function: ({ contact, message }) => {
+        console.log(`**Email enviado para ${contact}: ${message}`);
+        return "Email enviado"
     },
     declaration: {
         name: "sendEmail",
